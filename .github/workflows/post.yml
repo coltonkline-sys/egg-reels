@@ -1,0 +1,48 @@
+# Posts due Instagram Reels from queue.json at 12:00 PM America/Chicago (made 2026-12-02).
+# GitHub cron is UTC and can run a few minutes late: 17:05 UTC = noon in summer (CDT), 18:05 UTC = noon in winter
+# (CST); post_reels.py only posts items whose post_at has passed, so the early run does nothing. 21:05 = catch-up.
+name: Post Instagram Reels
+on:
+  schedule:
+    - cron: "5 17 * * *"
+    - cron: "5 18 * * *"
+    - cron: "5 21 * * *"
+  workflow_dispatch:
+    inputs:
+      force_slug:
+        description: "Post this slug now even if it is not due (test)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: post-reels
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Post due reels
+        env:
+          IG_TOKEN_INCUBATION: ${{ secrets.IG_TOKEN_INCUBATION }}
+          IG_USER_ID_INCUBATION: ${{ vars.IG_USER_ID_INCUBATION }}
+          IG_TOKEN_FACTLY: ${{ secrets.IG_TOKEN_FACTLY }}
+          IG_USER_ID_FACTLY: ${{ vars.IG_USER_ID_FACTLY }}
+          FORCE_SLUG: ${{ github.event.inputs.force_slug }}
+        run: python post_reels.py
+      - name: Save queue
+        if: always()
+        run: |
+          if ! git diff --quiet queue.json; then
+            git config user.name "reels-bot"
+            git config user.email "reels-bot@users.noreply.github.com"
+            git add queue.json
+            git commit -m "queue: post results $(date -u +%F)"
+            git pull --rebase
+            git push
+          fi
