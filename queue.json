@@ -6,7 +6,10 @@
       "post_at": "2026-12-03 12:00",
       "caption": "One of these eggs is your opponent... Choose.\n\nA spiky brown egg, the smallest plain egg, a huge mossy stone egg, or a green egg with spots that look like eyes. You get five seconds. Then they all hatch, and you find out what you picked.\n\nWhich egg did you pick? And be honest: did you walk away? Tell me in the comments.\n\nA new egg every other day at 12 PM Central. Follow and keep hatching.\n\n#reels #chooseanegg #wouldyourather #pixelart #creatures",
       "status": "queued",
-      "video_url": "https://github.com/coltonkline-sys/egg-reels/releases/download/incubation-eggs01/incubation-eggs01.mp4"
+      "video_url": "https://github.com/coltonkline-sys/egg-reels/releases/download/incubation-eggs01/incubation-eggs01.mp4",
+      "attempts": 1,
+      "last_try": "2026-12-03 21:00",
+      "last_error": "create container: {'message': 'API access blocked.', 'code': 200, 'sub': 5258005}"
     },
     {
       "slug": "eggs02",
