@@ -23,7 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      # ref: main = the queue as it is when this run STARTS, not when it was triggered. Two runs started close together
+      # wait for each other (concurrency), and the second must see the first one's "posted" status (eggs02 posted twice, 2026-12-05).
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
