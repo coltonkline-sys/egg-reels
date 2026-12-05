@@ -47,10 +47,32 @@ def final_url(url):
         raise
 
 
-def post(item):
-    acct = item["account"].upper()
-    tok, ig = os.environ.get(f"IG_TOKEN_{acct}"), os.environ.get(f"IG_USER_ID_{acct}")
+def creds(account):
+    acct = account.upper()
+    return os.environ.get(f"IG_TOKEN_{acct}"), os.environ.get(f"IG_USER_ID_{acct}")
+
+
+def norm(c):
+    return " ".join((c or "").split())
+
+
+def recent_media(account, limit=50):
+    """The account's newest posts (id, caption, permalink, timestamp), or None if Instagram could not be read."""
+    tok, ig = creds(account)
     if not tok or not ig:
+        return None
+    r = call("GET", f"{API}/{ig}/media", {"fields": "id,caption,permalink,timestamp", "limit": limit, "access_token": tok})
+    return r.get("data") if "data" in r else None
+
+
+def same_caption(media, caption):
+    return [m for m in media if norm(m.get("caption")) == norm(caption)]
+
+
+def post(item):
+    tok, ig = creds(item["account"])
+    if not tok or not ig:
+        acct = item["account"].upper()
         return {"error": f"missing IG_TOKEN_{acct} / IG_USER_ID_{acct}"}
     last = None
     for attempt, url in enumerate([final_url(item["video_url"]), item["video_url"]]):
@@ -86,6 +108,22 @@ def main():
         due = dt.datetime.strptime(it["post_at"], "%Y-%m-%d %H:%M").replace(tzinfo=TZ) <= now
         if it.get("status") != "queued" or not (due or it["slug"] == force):
             continue
+        # duplicate guard (2026-12-05, eggs02 went up twice): if a post with this exact caption is already on the
+        # account, record it as posted instead of posting again. If Instagram cannot be read, do not post blind.
+        before = recent_media(it["account"])
+        if before is None:
+            print(f"  SKIPPED {it['slug']}: could not read the account's posts to check for a duplicate", flush=True)
+            it["last_error"] = "duplicate check: could not read the account's posts"
+            failed = changed = True
+            continue
+        have = same_caption(before, it["caption"])
+        if have:
+            m = have[-1]
+            it.update(status="posted", posted_at=now.strftime("%Y-%m-%d %H:%M"), media_id=m["id"], permalink=m.get("permalink"),
+                      note="already on Instagram, not posted again")
+            print(f"  already on Instagram ({m.get('permalink')}): not posting again", flush=True)
+            changed = True
+            continue
         print(f"posting {it['account']}/{it['slug']} (post_at {it['post_at']})", flush=True)
         r = post(it)
         it["attempts"] = it.get("attempts", 0) + 1
@@ -100,10 +138,35 @@ def main():
             it.update(status="posted", posted_at=now.strftime("%Y-%m-%d %H:%M"), **r)
             print("  posted:", r.get("permalink"), flush=True)
         changed = True
+    if not changed:
+        print("nothing due")
+    # after every run: each posted item must appear exactly ONCE on its account (same caption). More than once ->
+    # mark it in queue.json ("duplicates") and fail the run so GitHub emails; the extra copy must be deleted by hand
+    # in the Instagram app (the API cannot delete posts).
+    for acct in sorted({i["account"] for i in q["items"] if i.get("status") == "posted"}):
+        media = recent_media(acct)
+        if media is None:
+            print(f"DUPLICATE CHECK {acct}: could not read the account's posts", flush=True)
+            continue
+        counts = []
+        for it in q["items"]:
+            if it["account"] != acct or it.get("status") != "posted":
+                continue
+            hits = same_caption(media, it.get("caption"))
+            counts.append(f"{it['slug']} x{len(hits)}")
+            dup = [m.get("permalink") or m["id"] for m in hits] if len(hits) > 1 else []
+            if dup:
+                print(f"DUPLICATE {acct}/{it['slug']}: on Instagram {len(hits)} times: {', '.join(dup)} (keep {it.get('permalink')})", flush=True)
+                failed = True
+            if dup != it.get("duplicates", []):
+                if dup:
+                    it["duplicates"] = dup
+                else:
+                    it.pop("duplicates", None)
+                changed = True
+        print(f"DUPLICATE CHECK {acct}: done ({len(media)} recent posts read; {', '.join(counts)})", flush=True)
     if changed:
         json.dump(q, open(QUEUE, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-    else:
-        print("nothing due")
     sys.exit(1 if failed else 0)
 
 
