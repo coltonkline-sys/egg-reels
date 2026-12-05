@@ -1,0 +1,36 @@
+# Reads Instagram Reel stats once a day into stats.json (made 2026-12-05 for the egg experiments).
+# The computer reads stats.json with scripts/egg_stats.py; the tokens never leave GitHub.
+name: Reel stats
+on:
+  schedule:
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: post-reels
+  cancel-in-progress: false
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read stats
+        env:
+          IG_TOKEN_INCUBATION: ${{ secrets.IG_TOKEN_INCUBATION }}
+          IG_TOKEN_FACTLY: ${{ secrets.IG_TOKEN_FACTLY }}
+        run: python ig_stats.py
+      - name: Save stats
+        run: |
+          if [ -n "$(git status --porcelain stats.json)" ]; then
+            git config user.name "reels-bot"
+            git config user.email "reels-bot@users.noreply.github.com"
+            git add stats.json
+            git commit -m "stats: $(date -u +%F)"
+            git pull --rebase
+            git push
+          fi
