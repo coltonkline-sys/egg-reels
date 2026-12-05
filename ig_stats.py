@@ -23,6 +23,11 @@ def main():
     except FileNotFoundError:
         stats = {}
     now = dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
+    for acct in ("INCUBATION", "FACTLY"):  # which permissions each token really carries (names only, never the token)
+        tok = os.environ.get(f"IG_TOKEN_{acct}")
+        if tok:
+            p = call("GET", f"{API}/me/permissions", {"access_token": tok})
+            print(acct, "permissions:", [f"{x['permission']}:{x['status']}" for x in p.get("data", [])] or p.get("error"))
     for it in q["items"]:
         if it.get("status") != "posted" or not it.get("media_id"):
             continue
