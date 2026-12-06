@@ -1,9 +1,11 @@
 # Posts due Instagram Reels from queue.json at 12:00 PM America/Chicago (made 2026-12-02).
 # GitHub cron is UTC and can run a few minutes late: 17:05 UTC = noon in summer (CDT), 18:05 UTC = noon in winter
 # (CST); post_reels.py only posts items whose post_at has passed, so the early run does nothing. 21:05 = catch-up.
+# 12:05 UTC = 6:05 AM CST: morning specials (eggs23, Christmas 2026-12-25 06:00; user 2026-12-06).
 name: Post Instagram Reels
 on:
   schedule:
+    - cron: "5 12 * * *"
     - cron: "5 17 * * *"
     - cron: "5 18 * * *"
     - cron: "5 21 * * *"
