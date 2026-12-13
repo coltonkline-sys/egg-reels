@@ -1,6 +1,6 @@
 {
   "incubation/eggs01": {
-    "checked": "2026-12-11 22:27",
+    "checked": "2026-12-12 21:11",
     "posted_at": "2026-12-03 21:43",
     "permalink": "https://www.instagram.com/reel/DggxDqXuyvL/",
     "errors": {
@@ -16,7 +16,7 @@
     "comments": 4
   },
   "incubation/eggs02": {
-    "checked": "2026-12-11 22:27",
+    "checked": "2026-12-12 21:11",
     "posted_at": "2026-12-05 12:01",
     "permalink": "https://www.instagram.com/reel/Dgk3_vuzmkD/",
     "errors": {
@@ -32,7 +32,7 @@
     "comments": 4
   },
   "incubation/eggs03": {
-    "checked": "2026-12-11 22:27",
+    "checked": "2026-12-12 21:11",
     "posted_at": "2026-12-07 19:29",
     "permalink": "https://www.instagram.com/reel/Dgq06zLKfKz/",
     "errors": {
@@ -44,11 +44,11 @@
       "saved": "(#10) Application does not have permission for this action",
       "avg_watch_ms": "(#10) Application does not have permission for this action"
     },
-    "likes": 101,
+    "likes": 103,
     "comments": 5
   },
   "incubation/eggs04": {
-    "checked": "2026-12-11 22:27",
+    "checked": "2026-12-12 21:11",
     "posted_at": "2026-12-09 20:52",
     "permalink": "https://www.instagram.com/reel/DgwH-48T9hg/",
     "errors": {
@@ -62,5 +62,21 @@
     },
     "likes": 129,
     "comments": 3
+  },
+  "incubation/eggs05": {
+    "checked": "2026-12-12 21:11",
+    "posted_at": "2026-12-11 23:44",
+    "permalink": "https://www.instagram.com/reel/Dg1lWGZtaim/",
+    "errors": {
+      "views": "(#10) Application does not have permission for this action",
+      "reach": "(#10) Application does not have permission for this action",
+      "likes": "(#10) Application does not have permission for this action",
+      "comments": "(#10) Application does not have permission for this action",
+      "shares": "(#10) Application does not have permission for this action",
+      "saved": "(#10) Application does not have permission for this action",
+      "avg_watch_ms": "(#10) Application does not have permission for this action"
+    },
+    "likes": 136,
+    "comments": 6
   }
 }
